@@ -1,4 +1,4 @@
-import { IsInt, IsNotEmpty, IsNumber, IsPositive, IsString, Min } from "class-validator";
+import { IsInt, IsNotEmpty, IsPositive, IsString, Min } from "class-validator";
 
 export class CreateServicoDto {
     @IsString({ message: "O nome do serviço deve ser um texto" })

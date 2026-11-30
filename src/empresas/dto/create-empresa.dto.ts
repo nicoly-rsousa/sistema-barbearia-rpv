@@ -2,7 +2,7 @@ import { Transform } from 'class-transformer'
 import { IsNotEmpty, IsOptional, IsString, Matches } from 'class-validator'
 
 const normalizarCnpj = ({ value }: { value: unknown }) => {
-    return typeof value === 'string' ? value.replace(/[.\/-]/g, '').toUpperCase() : value
+    return typeof value === 'string' ? value.replace(/[./-]/g, '').toUpperCase() : value
 }
 
 export class CreateEmpresaDto {
