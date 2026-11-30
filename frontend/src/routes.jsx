@@ -22,7 +22,7 @@ export default function AppRoutes() {
       <Route path="/empresas" element={<EmpresasPage />} />
 
       <Route element={<ExigeEmpresa />}>
-        {/* Dashboard, Novo agendamento, Clientes e Profissionais são placeholders (outras integrantes) */}
+        {/* Fluxos principais e telas de cadastro da recepção. */}
         <Route path="/" element={<DashboardPage />} />
         <Route path="/agendamentos/novo" element={<NovoAgendamentoPage />} />
         <Route path="/clientes" element={<ClientesPage />} />

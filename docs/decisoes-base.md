@@ -79,7 +79,7 @@ na tela (exclusão). Não se esconde a mensagem do back-end.
 | Login e autenticação | Não fazem parte dos requisitos informados. |
 | Cadastro, edição e desativação de empresas pela interface | A tela é apenas de seleção; empresas são gerenciadas pela API. **[PENDENTE]** confirmar com o grupo. |
 | Limite de 2 casas decimais no preço (`@IsNumber({ maxDecimalPlaces: 2 })`) | Já estava comentado no código; foi mantido assim para não mudar regra de validação sem decisão do grupo. **[PENDENTE]** |
-| Dashboard, agendamentos, clientes, profissionais e seed | São de responsabilidade de Adriana e Mhell; existem apenas placeholders para a navegação. |
+| Relatórios financeiros e controle de caixa | Ficaram fora do escopo do fluxo de atendimento e agendamento definido no desafio. |
 
 ---
 

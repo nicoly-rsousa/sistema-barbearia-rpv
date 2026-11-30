@@ -106,7 +106,9 @@ export class AgendamentosService {
   }
 
   // Adriana: lista os atendimentos da empresa, em ordem de início, com os dados usados nos cards.
-  findAll(empresaId: number, status?: string) {
+  async findAll(empresaId: number, status?: string) {
+    await this.empresas.validarEmpresaAtiva(empresaId);
+
     if (status !== undefined && !(STATUS_VALIDOS as readonly string[]).includes(status)) {
       throw new BadRequestException('Status inválido');
     }
@@ -123,6 +125,8 @@ export class AgendamentosService {
 
   // Adriana: encontra um agendamento da empresa selecionada e responde 404 quando ele não pertence a ela.
   async findOne(empresaId: number, id: number) {
+    await this.empresas.validarEmpresaAtiva(empresaId);
+
     const agendamento = await this.prisma.agendamento.findFirst({
       where: { id, empresaId },
       include: DETALHES
@@ -137,6 +141,8 @@ export class AgendamentosService {
 
   // Adriana: finaliza um atendimento uma única vez e impede alteração após o primeiro desfecho.
   async atualizarStatus(empresaId: number, id: number, dto: UpdateStatusDto) {
+    await this.empresas.validarEmpresaAtiva(empresaId);
+
     const agendamento = await this.prisma.agendamento.findFirst({
       where: { id, empresaId },
       select: { id: true, status: true }
@@ -164,6 +170,15 @@ export class AgendamentosService {
 
   // Adriana: devolve os intervalos ocupados no dia civil informado, interpretado no fuso -03:00.
   async agenda(empresaId: number, query: AgendaQueryDto) {
+    await this.empresas.validarEmpresaAtiva(empresaId);
+
+    const profissional = await this.prisma.profissional.findFirst({
+      where: { id: query.profissionalId, empresaId },
+    });
+    if (!profissional) {
+      throw new NotFoundException('Profissional não encontrado nesta empresa');
+    }
+
     const [ano, mes, dia] = query.data.split('-').map(Number);
     const dataUtc = new Date(Date.UTC(ano, mes - 1, dia));
     if (
