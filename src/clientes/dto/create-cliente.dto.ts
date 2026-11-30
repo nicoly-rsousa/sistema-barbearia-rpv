@@ -1,8 +1,9 @@
 import { IsNotEmpty, IsString, Matches } from "class-validator";
 
 export class CreateClienteDto {
-    @IsString()
-    @IsNotEmpty()
+    // Mhell: informa em português quando o nome do cliente é inválido.
+    @IsString({ message: 'O nome deve ser um texto' })
+    @IsNotEmpty({ message: 'O nome do cliente é obrigatório' })
     nome: string;
 
     @Matches(/^\d{10,11}$/, {

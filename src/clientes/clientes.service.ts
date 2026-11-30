@@ -21,11 +21,18 @@ export class ClientesService {
 
   }
 
-  async findAll(empresaId: number) {
+  // Mhell: lista clientes da empresa em ordem alfabética, com busca parcial opcional.
+  async findAll(empresaId: number, busca?: string) {
     await this.empresas.validarEmpresaAtiva(empresaId);
 
     return this.prisma.cliente.findMany({
-      where: { empresaId }
+      where: {
+        empresaId,
+        ...(busca !== undefined
+          ? { OR: [{ nome: { contains: busca } }, { telefone: { contains: busca } }] }
+          : {})
+      },
+      orderBy: { nome: 'asc' }
     });
   }
 
@@ -39,11 +46,15 @@ export class ClientesService {
     return cliente
   }
 
+  // Mhell: valida telefone alterado na mesma empresa antes de atualizar o cliente.
   async update(data: { id: number, clienteData: UpdateClienteDto, empresaId: number }) {
     const { clienteData, empresaId, id } = data
     await this.empresas.validarEmpresaAtiva(empresaId);
 
     await this.validaCliente(empresaId, id)
+    if (clienteData.telefone !== undefined) {
+      await this.validaTelefoneDisponivel(empresaId, clienteData.telefone, id)
+    }
 
     return this.prisma.cliente.update({
       data: clienteData,
@@ -56,11 +67,20 @@ export class ClientesService {
 
   }
 
+  // Mhell: impede excluir cliente com histórico de agendamentos.
   async remove(data: { id: number, empresaId: number }) {
     const { id, empresaId } = data
 
     await this.empresas.validarEmpresaAtiva(empresaId);
     await this.validaCliente(empresaId, id)
+
+    const totalAgendamentos = await this.prisma.agendamento.count({
+      where: { clienteId: id, empresaId }
+    })
+
+    if (totalAgendamentos > 0) {
+      throw new ConflictException('Cliente possui agendamentos e não pode ser excluído')
+    }
 
     return this.prisma.cliente.delete({
       where: {
