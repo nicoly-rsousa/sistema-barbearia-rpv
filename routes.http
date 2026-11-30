@@ -292,3 +292,218 @@ Access-Control-Request-Headers: x-empresa-id,content-type
 GET http://localhost:3000/servicos
 Origin: http://localhost:5173
 x-empresa-id: 1
+
+
+### Mhell
+# Testes de clientes e profissionais. Rode pnpm seed antes; IDs citados abaixo devem ser
+# substituídos pelos IDs retornados na sua base após o seed.
+
+### ---------- CLIENTES ----------
+
+### Listar clientes da empresa Centro
+GET http://localhost:3000/clientes
+x-empresa-id: 1
+
+###
+### Buscar por parte do nome ou telefone
+GET http://localhost:3000/clientes?busca=8765
+x-empresa-id: 1
+
+###
+### Consultar cliente da própria empresa
+GET http://localhost:3000/clientes/1
+x-empresa-id: 1
+
+###
+### Criar cliente (use telefone ainda não cadastrado)
+POST http://localhost:3000/clientes
+Content-Type: application/json
+x-empresa-id: 1
+
+{
+    "nome": "Cliente de teste Mhell",
+    "telefone": "11912345678"
+}
+
+###
+### Tentar criar telefone repetido
+# Esperado: 409 "Telefone já cadastrado nesta empresa"
+POST http://localhost:3000/clientes
+Content-Type: application/json
+x-empresa-id: 1
+
+{
+    "nome": "Telefone repetido",
+    "telefone": "11987650001"
+}
+
+###
+### Validar telefone inválido
+# Esperado: 400 com mensagem em português indicando 10 ou 11 dígitos
+POST http://localhost:3000/clientes
+Content-Type: application/json
+x-empresa-id: 1
+
+{
+    "nome": "Telefone inválido",
+    "telefone": "123"
+}
+
+###
+### Editar cliente sem agendamentos (troque o ID pelo cliente 8 do seed)
+PATCH http://localhost:3000/clientes/8
+Content-Type: application/json
+x-empresa-id: 1
+
+{
+    "nome": "Cliente atualizado Mhell",
+    "telefone": "11912345679"
+}
+
+###
+### Tentar alterar para telefone já usado por outro cliente
+# Esperado: 409 "Telefone já cadastrado nesta empresa"
+PATCH http://localhost:3000/clientes/8
+Content-Type: application/json
+x-empresa-id: 1
+
+{
+    "telefone": "11987650001"
+}
+
+###
+### Tentar excluir cliente com histórico (troque pelo ID do cliente 1 do seed)
+# Esperado: 409 "Cliente possui agendamentos e não pode ser excluído"
+DELETE http://localhost:3000/clientes/1
+x-empresa-id: 1
+
+###
+### Excluir cliente sem agendamentos (troque pelo ID do cliente 8 do seed)
+DELETE http://localhost:3000/clientes/8
+x-empresa-id: 1
+
+###
+### Isolamento: cliente da empresa Centro consultado pela Zona Sul
+# Esperado: 404 "Cliente não encontrado"
+GET http://localhost:3000/clientes/1
+x-empresa-id: 2
+
+###
+### Isolamento: cliente da empresa Centro alterado pela Zona Sul
+# Esperado: 404 "Cliente não encontrado"
+PATCH http://localhost:3000/clientes/1
+Content-Type: application/json
+x-empresa-id: 2
+
+{
+    "nome": "Não deve alterar"
+}
+
+###
+### Isolamento: cliente da empresa Centro excluído pela Zona Sul
+# Esperado: 404 "Cliente não encontrado"
+DELETE http://localhost:3000/clientes/1
+x-empresa-id: 2
+
+### ---------- PROFISSIONAIS ----------
+
+###
+### Listar todos os profissionais, inclusive inativos
+GET http://localhost:3000/profissionais
+x-empresa-id: 1
+
+###
+### Listar apenas os profissionais ativos
+GET http://localhost:3000/profissionais?ativos=true
+x-empresa-id: 1
+
+###
+### Consultar profissional da própria empresa
+GET http://localhost:3000/profissionais/1
+x-empresa-id: 1
+
+###
+### Criar profissional (anote o ID retornado para PATCH e DELETE)
+POST http://localhost:3000/profissionais
+Content-Type: application/json
+x-empresa-id: 1
+
+{
+    "nome": "Profissional de teste Mhell"
+}
+
+###
+### Validar nome obrigatório
+# Esperado: 400 com mensagem "O nome do profissional é obrigatório"
+POST http://localhost:3000/profissionais
+Content-Type: application/json
+x-empresa-id: 1
+
+{
+    "nome": ""
+}
+
+###
+### Editar nome (troque pelo ID do profissional criado acima)
+PATCH http://localhost:3000/profissionais/7
+Content-Type: application/json
+x-empresa-id: 1
+
+{
+    "nome": "Profissional atualizado Mhell"
+}
+
+###
+### Desativar profissional (troque pelo ID do profissional criado acima)
+PATCH http://localhost:3000/profissionais/7
+Content-Type: application/json
+x-empresa-id: 1
+
+{
+    "ativo": false
+}
+
+###
+### Reativar profissional (troque pelo ID do profissional criado acima)
+PATCH http://localhost:3000/profissionais/7
+Content-Type: application/json
+x-empresa-id: 1
+
+{
+    "ativo": true
+}
+
+###
+### Excluir profissional recém-criado, ainda sem histórico
+# ATENÇÃO: troque pelo ID criado acima. Esperado: 200 com o profissional removido.
+DELETE http://localhost:3000/profissionais/7
+x-empresa-id: 1
+
+###
+### Tentar excluir profissional com histórico (troque pelo ID do profissional 4 do seed)
+# Esperado: 409 com orientação para desativar em vez de excluir
+DELETE http://localhost:3000/profissionais/4
+x-empresa-id: 1
+
+###
+### Isolamento: profissional da empresa Centro consultado pela Zona Sul
+# Esperado: 404 "Profissional não encontrado"
+GET http://localhost:3000/profissionais/1
+x-empresa-id: 2
+
+###
+### Isolamento: profissional da empresa Centro alterado pela Zona Sul
+# Esperado: 404 "Profissional não encontrado"
+PATCH http://localhost:3000/profissionais/1
+Content-Type: application/json
+x-empresa-id: 2
+
+{
+    "nome": "Não deve alterar"
+}
+
+###
+### Isolamento: profissional da empresa Centro excluído pela Zona Sul
+# Esperado: 404 "Profissional não encontrado"
+DELETE http://localhost:3000/profissionais/1
+x-empresa-id: 2
