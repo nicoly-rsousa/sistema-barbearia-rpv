@@ -31,12 +31,12 @@ Históricos concluídos, cancelados ou marcados como falta não impedem a exclus
 porque o relacionamento dos agendamentos preserva os dados antigos mesmo sem o cadastro atual do cliente.
 Enquanto houver um agendamento ativo, a exclusão é bloqueada para evitar remover um cliente que ainda está na agenda.
 
-Um profissional com agendamento `AGENDADO` também não pode ser desativado até que o atendimento seja concluído,
+Um profissional com agendamento `AGENDADO` não pode ser desativado nem excluído até que o atendimento seja concluído,
 cancelado ou marcado como falta. Isso evita deixar um horário ativo sem profissional disponível.
 
 ## O que foi descartado e por quê?
 
 | Alternativa descartada | Motivo |
 |---|---|
-| Excluir profissional pela tela | Apagaria ou colocaria em risco a consulta do histórico. A recepção usa Desativar/Reativar; o back-end também bloqueia exclusão quando há agendamentos. |
+| Excluir profissional com histórico | A exclusão é permitida sem agenda ativa; os dados dos agendamentos históricos permanecem preservados. |
 | Cadastrar cliente somente em uma tela separada | Obriga a Marina a sair do fluxo do agendamento no meio de uma ligação. O cadastro completo continua disponível, e o modal rápido atende o caso urgente com apenas nome e telefone. |

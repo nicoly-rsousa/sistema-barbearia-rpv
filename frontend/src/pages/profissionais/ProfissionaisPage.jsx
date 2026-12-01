@@ -18,6 +18,8 @@ export default function ProfissionaisPage() {
   const [salvando, setSalvando] = useState(false)
   const [alteracaoPendente, setAlteracaoPendente] = useState(null)
   const [alterandoEstado, setAlterandoEstado] = useState(false)
+  const [exclusaoPendente, setExclusaoPendente] = useState(null)
+  const [excluindo, setExcluindo] = useState(false)
 
   // Mhell: carrega todos os profissionais, inclusive os inativos, da empresa atual.
   const carregar = useCallback(async () => {
@@ -105,6 +107,22 @@ export default function ProfissionaisPage() {
     }
   }
 
+  async function confirmarExclusao() {
+    if (!exclusaoPendente || excluindo) return
+    setExcluindo(true)
+    try {
+      await api.delete(`/profissionais/${exclusaoPendente.id}`)
+      toast.success('Profissional excluído com sucesso')
+      setExclusaoPendente(null)
+      await carregar()
+    } catch (erro) {
+      toast.error(erro.message)
+      setExclusaoPendente(null)
+    } finally {
+      setExcluindo(false)
+    }
+  }
+
   return (
     <section>
       <div className="titulo-linha">
@@ -178,6 +196,13 @@ export default function ProfissionaisPage() {
                     >
                       {profissional.ativo ? 'Desativar' : 'Reativar'}
                     </button>
+                    <button
+                      type="button"
+                      className="btn btn-perigo btn-grande"
+                      onClick={() => setExclusaoPendente(profissional)}
+                    >
+                      Excluir
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -195,6 +220,16 @@ export default function ProfissionaisPage() {
         confirmLabel={alterandoEstado ? 'Salvando...' : alteracaoPendente?.ativo ? 'Desativar' : 'Reativar'}
         onConfirm={confirmarAlteracaoEstado}
         onCancel={() => !alterandoEstado && setAlteracaoPendente(null)}
+      />
+
+      <ConfirmDialog
+        open={exclusaoPendente !== null}
+        title="Excluir profissional"
+        message={`Deseja realmente excluir "${exclusaoPendente?.nome ?? ''}"? Agendamentos concluídos, cancelados ou com falta serão preservados.`}
+        confirmLabel={excluindo ? 'Excluindo...' : 'Excluir'}
+        danger
+        onConfirm={confirmarExclusao}
+        onCancel={() => !excluindo && setExclusaoPendente(null)}
       />
     </section>
   )

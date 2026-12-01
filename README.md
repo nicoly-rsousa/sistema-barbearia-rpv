@@ -56,8 +56,9 @@ O frontend usa http://localhost:3000 por padrão. Para alterar a URL da API, def
 - Clientes podem ser encontrados por parte do nome ou telefone.
 - Cliente novo pode ser cadastrado rapidamente dentro do fluxo de agendamento.
 - Cliente pode ser excluído quando não possui agendamento ativo; históricos concluídos, cancelados ou faltas não bloqueiam a exclusão.
-- Profissional com histórico é desativado, não excluído.
+- Profissional pode ser excluído quando não possui agendamento ativo; históricos concluídos, cancelados ou faltas são preservados.
 - Profissional com agendamento ativo não pode ser desativado até que o atendimento seja encerrado.
+- Profissional com agendamento ativo também não pode ser excluído.
 - Profissional inativo não recebe novos agendamentos.
 - O preço é copiado para precoCobrado no momento do agendamento; alterações futuras do serviço não mudam o histórico.
 - Serviços vinculados a agendamentos não podem ser excluídos.
