@@ -145,8 +145,9 @@ export default function DashboardPage() {
       {!carregando && erro && <ApiIndisponivel mensagem={erro} onTentarNovamente={carregar} />}
       {!carregando && !erro && agendamentosVisiveis.length === 0 && (
         <div className="card estado-vazio">
-          <h2>{agendamentos.length === 0 ? 'Nenhum agendamento pendente' : 'Nenhum agendamento neste dia'}</h2>
-          <p>Os novos horários marcados aparecerão aqui até serem concluídos, cancelados ou registrados como falta.</p>
+          <p>{agendamentos.length === 0
+            ? 'Nenhum agendamento pendente para este dia.'
+            : 'Nenhum agendamento pendente para o dia selecionado.'}</p>
         </div>
       )}
 
