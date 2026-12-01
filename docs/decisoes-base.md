@@ -71,6 +71,7 @@ na tela (exclusão). Não se esconde a mensagem do back-end.
 - O back-end impede excluir serviço vinculado a agendamento da mesma empresa (409) e não altera agendamentos existentes.
 - O preço cobrado fica salvo em cada agendamento (`precoCobrado`); por isso, ao editar o preço de um serviço, o sistema avisa:
   "Agendamentos já marcados mantêm o preço antigo."
+- A duração do serviço não pode ser alterada enquanto houver agendamento `AGENDADO` vinculado, pois a mudança poderia comprometer a grade de horários.
 
 ## 10. Quais funcionalidades foram descartadas e por quê?
 
