@@ -24,6 +24,13 @@ seus agendamentos antigos permanecem ligados ao cadastro. Ele não deve receber 
 agendamentos enquanto estiver inativo, mas o histórico da barbearia continua íntegro.
 Se voltar a trabalhar, pode ser reativado.
 
+## Quando um cliente pode ser excluído?
+
+O cliente pode ser excluído quando não possui agendamento com status `AGENDADO`.
+Históricos concluídos, cancelados ou marcados como falta não impedem a exclusão,
+porque o relacionamento dos agendamentos preserva os dados antigos mesmo sem o cadastro atual do cliente.
+Enquanto houver um agendamento ativo, a exclusão é bloqueada para evitar remover um cliente que ainda está na agenda.
+
 ## O que foi descartado e por quê?
 
 | Alternativa descartada | Motivo |

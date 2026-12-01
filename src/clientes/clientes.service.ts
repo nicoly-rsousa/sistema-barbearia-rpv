@@ -75,11 +75,11 @@ export class ClientesService {
     await this.validaCliente(empresaId, id)
 
     const totalAgendamentos = await this.prisma.agendamento.count({
-      where: { clienteId: id, empresaId }
+      where: { clienteId: id, empresaId, status: 'AGENDADO' }
     })
 
     if (totalAgendamentos > 0) {
-      throw new ConflictException('Cliente possui agendamentos e não pode ser excluído')
+      throw new ConflictException('Cliente possui agendamento ativo e não pode ser excluído')
     }
 
     return this.prisma.cliente.delete({
