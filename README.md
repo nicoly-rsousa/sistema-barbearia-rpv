@@ -61,6 +61,7 @@ O frontend usa http://localhost:3000 por padrão. Para alterar a URL da API, def
 - Profissional com agendamento ativo também não pode ser excluído.
 - Profissional inativo não recebe novos agendamentos.
 - O preço é copiado para precoCobrado no momento do agendamento; alterações futuras do serviço não mudam o histórico.
+- A duração de um serviço não pode ser alterada enquanto existir agendamento ativo, para não comprometer a grade de horários.
 - Serviços vinculados a agendamentos não podem ser excluídos.
 - O backend valida empresa, cliente, profissional, serviços e conflitos; as regras não ficam somente no frontend.
 - A tela sugere horários em intervalos de 30 minutos entre 08:00 e 20:00; o backend continua sendo a validação final do conflito.

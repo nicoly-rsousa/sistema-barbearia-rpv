@@ -43,7 +43,20 @@ export class ServicosService {
 
   async update(empresaId: number, id: number, dto: UpdateServicoDto) {
     await this.empresas.validarEmpresaAtiva(empresaId)
-    await this.findOne(empresaId, id)
+    const servico = await this.findOne(empresaId, id)
+
+    if (dto.duracaoMin !== undefined && dto.duracaoMin !== servico.duracaoMin) {
+      const agendamentosAtivos = await this.prisma.agendamentoServico.count({
+        where: {
+          servicoId: id,
+          agendamento: { empresaId, status: 'AGENDADO' },
+        },
+      })
+
+      if (agendamentosAtivos > 0) {
+        throw new ConflictException('Serviço possui agendamento ativo e não pode ter a duração alterada')
+      }
+    }
 
     return this.prisma.servico.update({
       where: { empresaId, id },

@@ -191,6 +191,9 @@ export default function ServicosPage() {
                 onChange={(e) => alterarCampo('duracaoMin', e.target.value)}
                 disabled={salvando}
               />
+              {editandoId !== null && (
+                <small className="aviso">Com agendamento ativo, a duração não pode ser alterada.</small>
+              )}
             </div>
           </div>
 
