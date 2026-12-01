@@ -4,6 +4,7 @@ import { useEmpresa } from '../../context/EmpresaContext.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import ApiIndisponivel from '../../components/ApiIndisponivel.jsx'
+import Icon from '../../components/Icon.jsx'
 
 const RESULTADOS = {
   CONCLUIDO: 'Concluído',
@@ -33,7 +34,7 @@ const dataParaChave = (data) => {
   return `${ano}-${mes}-${dia}`
 }
 
-const nomeDia = new Intl.DateTimeFormat('pt-BR', { weekday: 'short' })
+const nomeDia = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })
 
 function criarFiltrosDeDias() {
   const hoje = new Date()
@@ -42,8 +43,9 @@ function criarFiltrosDeDias() {
     data.setHours(12, 0, 0, 0)
     data.setDate(hoje.getDate() + indice)
     const chave = dataParaChave(data)
-    const nome = indice === 0 ? 'Hoje' : indice === 1 ? 'Amanhã' : nomeDia.format(data).replace('.', '')
-    return { chave, nome, numero: data.getDate() }
+    const nome = nomeDia.format(data)
+    const label = indice === 0 ? `Hoje · ${nome}` : indice === 1 ? `Amanhã · ${nome}` : nome
+    return { chave, label, numero: data.getDate() }
   })
 }
 
@@ -55,13 +57,18 @@ export default function DashboardPage() {
   const [erro, setErro] = useState(null)
   const [resultadoPendente, setResultadoPendente] = useState(null)
   const [salvandoResultado, setSalvandoResultado] = useState(false)
-  const [diaSelecionado, setDiaSelecionado] = useState('todos')
   const filtrosDeDias = useMemo(criarFiltrosDeDias, [])
+  const [diaSelecionado, setDiaSelecionado] = useState(() => dataParaChave(new Date()))
 
   const agendamentosVisiveis = useMemo(() => {
     if (diaSelecionado === 'todos') return agendamentos
     return agendamentos.filter((agendamento) => dataParaChave(new Date(agendamento.inicio)) === diaSelecionado)
   }, [agendamentos, diaSelecionado])
+
+  const agendamentosAtrasados = agendamentosVisiveis.filter(estaAtrasado).length
+  const profissionaisDoDia = new Set(
+    agendamentosVisiveis.map((agendamento) => agendamento.profissionalId || agendamento.profissional?.id).filter(Boolean),
+  ).size
 
   const carregar = useCallback(async () => {
     setCarregando(true)
@@ -104,37 +111,34 @@ export default function DashboardPage() {
           <h1>Dashboard</h1>
           <p className="selecao-ajuda">Agendamentos que ainda precisam de atendimento ou encerramento.</p>
         </div>
-        <button type="button" className="btn btn-secundario btn-grande" onClick={carregar} disabled={carregando}>
-          Atualizar
-        </button>
+        <div className="dashboard-filtros">
+          <label htmlFor="dashboard-data">Data dos agendamentos</label>
+          <div className="dashboard-filtros-acoes">
+            <select id="dashboard-data" value={diaSelecionado} onChange={(evento) => setDiaSelecionado(evento.target.value)}>
+              <option value="todos">Todos os dias</option>
+              {filtrosDeDias.map((dia) => <option key={dia.chave} value={dia.chave}>{dia.label}</option>)}
+            </select>
+            <button type="button" className="btn btn-secundario btn-grande" onClick={carregar} disabled={carregando}>
+              <Icon name="refresh" size={16} />
+              Atualizar
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="filtro-dias card" aria-label="Filtrar agendamentos por dia">
-        <div className="filtro-dias-cabecalho">
-          <strong>Agenda por dia</strong>
-          <span>Exibindo {agendamentosVisiveis.length} de {agendamentos.length} agendamento(s)</span>
-        </div>
-        <div className="filtro-dias-menu" role="group" aria-label="Dias da agenda">
-          <button
-            type="button"
-            className={'filtro-dia' + (diaSelecionado === 'todos' ? ' ativo' : '')}
-            onClick={() => setDiaSelecionado('todos')}
-          >
-            <strong>Todos</strong>
-            <span>os dias</span>
-          </button>
-          {filtrosDeDias.map((dia) => (
-            <button
-              type="button"
-              className={'filtro-dia' + (diaSelecionado === dia.chave ? ' ativo' : '')}
-              onClick={() => setDiaSelecionado(dia.chave)}
-              key={dia.chave}
-            >
-              <strong>{dia.nome}</strong>
-              <span>{dia.numero}</span>
-            </button>
-          ))}
-        </div>
+      <div className="dashboard-resumos" aria-label="Resumo dos agendamentos">
+        <article className="dashboard-resumo">
+          <span>Pendentes</span>
+          <strong>{agendamentosVisiveis.length}</strong>
+        </article>
+        <article className="dashboard-resumo">
+          <span>Atrasados</span>
+          <strong className="perigo">{agendamentosAtrasados}</strong>
+        </article>
+        <article className="dashboard-resumo">
+          <span>Profissionais</span>
+          <strong>{profissionaisDoDia}</strong>
+        </article>
       </div>
 
       {carregando && <p>Carregando agendamentos...</p>}
