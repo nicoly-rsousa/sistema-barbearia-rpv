@@ -47,6 +47,16 @@ export class ProfissionaisService {
 
     await this.findOne(empresaId, id)
 
+    if (dto.ativo === false) {
+      const agendamentosAtivos = await this.prisma.agendamento.count({
+        where: { profissionalId: id, empresaId, status: 'AGENDADO' },
+      })
+
+      if (agendamentosAtivos > 0) {
+        throw new ConflictException('Profissional possui agendamento ativo e não pode ser desativado')
+      }
+    }
+
     return this.prisma.profissional.update({ where: { id, empresaId }, data: dto })
   }
 
