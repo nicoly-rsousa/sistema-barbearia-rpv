@@ -36,7 +36,7 @@ const EMPRESAS = [
   },
   {
     nome: 'Barbearia Zona Sul',
-    cnpj: 'ZONASUL00004567',
+    cnpj: 'ZONASUL0000045',
     profissionais: [
       { nome: 'Marcos Silva', ativo: true },
       { nome: 'Pedro Alves', ativo: true },
