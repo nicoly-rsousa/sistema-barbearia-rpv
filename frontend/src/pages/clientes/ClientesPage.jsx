@@ -224,7 +224,7 @@ export default function ClientesPage() {
       <ConfirmDialog
         open={paraExcluir !== null}
         title="Excluir cliente"
-        message={`Deseja realmente excluir o cliente "${paraExcluir?.nome ?? ''}"?`}
+        message={`Deseja realmente excluir o cliente "${paraExcluir?.nome ?? ''}"? Clientes com agendamentos vinculados não podem ser excluídos; isso preserva o histórico.`}
         confirmLabel={excluindo ? 'Excluindo...' : 'Excluir'}
         danger
         onConfirm={confirmarExclusao}

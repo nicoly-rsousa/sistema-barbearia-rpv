@@ -26,17 +26,13 @@ Se voltar a trabalhar, pode ser reativado.
 
 ## Quando um cliente pode ser excluído?
 
-O cliente pode ser excluído quando não possui agendamento com status `AGENDADO`.
-Históricos concluídos, cancelados ou marcados como falta não impedem a exclusão,
-porque o relacionamento dos agendamentos preserva os dados antigos mesmo sem o cadastro atual do cliente.
-Enquanto houver um agendamento ativo, a exclusão é bloqueada para evitar remover um cliente que ainda está na agenda.
+O cliente só pode ser excluído se não tiver nenhum agendamento vinculado. Mesmo um atendimento concluído, cancelado ou marcado como falta mantém o vínculo com o cadastro para que o histórico continue mostrando quem foi atendido. O banco também restringe a exclusão como proteção adicional.
 
-Um profissional com agendamento `AGENDADO` não pode ser desativado nem excluído até que o atendimento seja concluído,
-cancelado ou marcado como falta. Isso evita deixar um horário ativo sem profissional disponível.
+Um profissional com agendamento `AGENDADO` não pode ser desativado. Profissionais com qualquer histórico não podem ser excluídos; quando alguém sai da barbearia, a recepção deve desativar o cadastro. Assim, os agendamentos antigos continuam associados ao profissional.
 
 ## O que foi descartado e por quê?
 
 | Alternativa descartada | Motivo |
 |---|---|
-| Excluir profissional com histórico | A exclusão é permitida sem agenda ativa; os dados dos agendamentos históricos permanecem preservados. |
+| Excluir cliente ou profissional com histórico | O histórico precisa manter o vínculo com a pessoa; por isso a API e as chaves estrangeiras bloqueiam a exclusão. Para profissional que saiu, usa-se desativação. |
 | Cadastrar cliente somente em uma tela separada | Obriga a Marina a sair do fluxo do agendamento no meio de uma ligação. O cadastro completo continua disponível, e o modal rápido atende o caso urgente com apenas nome e telefone. |

@@ -67,7 +67,7 @@ export class ClientesService {
 
   }
 
-  // Mhell: impede excluir cliente com histórico de agendamentos.
+  // Mhell: impede excluir cliente vinculado a qualquer agendamento para preservar o histórico.
   async remove(data: { id: number, empresaId: number }) {
     const { id, empresaId } = data
 
@@ -75,11 +75,11 @@ export class ClientesService {
     await this.validaCliente(empresaId, id)
 
     const totalAgendamentos = await this.prisma.agendamento.count({
-      where: { clienteId: id, empresaId, status: 'AGENDADO' }
+      where: { clienteId: id, empresaId }
     })
 
     if (totalAgendamentos > 0) {
-      throw new ConflictException('Cliente possui agendamento ativo e não pode ser excluído')
+      throw new ConflictException('Cliente possui agendamentos vinculados e não pode ser excluído')
     }
 
     return this.prisma.cliente.delete({

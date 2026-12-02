@@ -32,8 +32,8 @@ model Cliente {
   nome         String
   telefone     String
   criadoEm     DateTime      @default(now())
-  empresa      Empresa?      @relation(fields: [empresaId], references: [id])
-  empresaId    Int?
+  empresa      Empresa       @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  empresaId    Int
   agendamentos Agendamento[]
 
   @@unique([empresaId, telefone])
@@ -44,8 +44,8 @@ model Profissional {
   id           Int           @id @default(autoincrement())
   nome         String
   ativo        Boolean       @default(true)
-  empresa      Empresa?      @relation(fields: [empresaId], references: [id])
-  empresaId    Int?
+  empresa      Empresa       @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  empresaId    Int
   agendamentos Agendamento[]
 
   @@map("profissionais")
@@ -56,8 +56,8 @@ model Servico {
   nome         String
   preco        Float
   duracaoMin   Int
-  empresa      Empresa?             @relation(fields: [empresaId], references: [id])
-  empresaId    Int?
+  empresa      Empresa              @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  empresaId    Int
   agendamentos AgendamentoServico[]
 
   @@map("servicos")
@@ -76,12 +76,12 @@ model Agendamento {
   fim            DateTime
   status         StatusAgendamento    @default(AGENDADO)
   criadoEm       DateTime             @default(now())
-  empresa        Empresa?             @relation(fields: [empresaId], references: [id])
-  empresaId      Int?
-  cliente        Cliente?             @relation(fields: [clienteId], references: [id])
-  clienteId      Int?
-  profissional   Profissional?        @relation(fields: [profissionalId], references: [id])
-  profissionalId Int?
+  empresa        Empresa              @relation(fields: [empresaId], references: [id], onDelete: Restrict)
+  empresaId      Int
+  cliente        Cliente              @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  clienteId      Int
+  profissional   Profissional         @relation(fields: [profissionalId], references: [id], onDelete: Restrict)
+  profissionalId Int
   servicos       AgendamentoServico[]
 
   @@map("agendamentos")
@@ -89,9 +89,9 @@ model Agendamento {
 
 model AgendamentoServico {
   precoCobrado  Float
-  servico       Servico?     @relation(fields: [servicoId], references: [id])
+  servico       Servico      @relation(fields: [servicoId], references: [id], onDelete: Restrict)
   servicoId     Int
-  agendamento   Agendamento? @relation(fields: [agendamentoId], references: [id])
+  agendamento   Agendamento  @relation(fields: [agendamentoId], references: [id], onDelete: Restrict)
   agendamentoId Int
 
   @@id([agendamentoId, servicoId])
