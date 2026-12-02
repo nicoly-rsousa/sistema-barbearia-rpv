@@ -1,11 +1,13 @@
-import { IsInt, IsNotEmpty, IsPositive, IsString, Min } from "class-validator";
+import { Type } from 'class-transformer';
+import { IsInt, IsNotEmpty, IsNumber, IsPositive, IsString, Min } from 'class-validator';
 
 export class CreateServicoDto {
     @IsString({ message: "O nome do serviço deve ser um texto" })
     @IsNotEmpty({ message: "O nome do serviço é obrigatório" })
     nome: string;
 
-    // @IsNumber({ maxDecimalPlaces: 2 })
+    @Type(() => Number)
+    @IsNumber({ maxDecimalPlaces: 2 }, { message: 'O preço deve ter no máximo 2 casas decimais' })
     @IsPositive({ message: "O preço deve ser um número maior que zero" })
     preco: number;
 

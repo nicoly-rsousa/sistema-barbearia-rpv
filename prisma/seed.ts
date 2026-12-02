@@ -14,7 +14,6 @@ const EMPRESAS = [
     profissionais: [
       { nome: 'Rafael Lima', ativo: true },
       { nome: 'Bruno Costa', ativo: true },
-      { nome: 'Caio Mendes', ativo: true },
       { nome: 'André Souza', ativo: false },
     ],
     servicos: [

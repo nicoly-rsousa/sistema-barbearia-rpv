@@ -1,25 +1,20 @@
 # Decisões da base do sistema (parte da Nicoly)
 
 Este documento explica as decisões da fundação do front-end, das empresas e dos serviços.
-Itens marcados como **[PENDENTE]** precisam ser confirmados pelo grupo; não foram decididos por ele.
-
-> Observação: o texto completo do desafio não está no ZIP. As respostas abaixo usam apenas o cenário
-> informado (uma recepcionista que trabalha com duas barbearias) e o que está implementado no código.
+As decisões abaixo foram fechadas pelo grupo para a entrega.
 
 ---
 
 ## 1. Quem utiliza o sistema?
 
-A recepcionista, que atende duas barbearias (duas empresas) e agenda clientes para os profissionais de cada uma.
-Ela não é técnica, então o sistema precisa ser simples de usar.
+A Marina é recepcionista de uma barbearia com três barbeiros. O dono tem uma segunda loja, e ela cobre as ligações de lá em alguns horários. Ela registra cerca de 40 a 60 atendimentos por dia, principalmente por telefone e WhatsApp. O fluxo precisa ser legível, rápido e fácil de corrigir quando um horário não estiver disponível.
 
 ## 2. Quais são as principais dificuldades da recepcionista?
 
-Interpretação a partir do cenário (**[PENDENTE]** confirmar com o grupo):
-
-- Trabalhar com duas barbearias e correr o risco de registrar algo na empresa errada.
-- Atender rápido, com poucos passos e sem telas confusas.
-- Entender o que deu errado quando algo falha.
+- Trocar entre duas lojas sem perceber e registrar o pedido na empresa errada.
+- Evitar conflito de horários para o mesmo barbeiro.
+- Perder tempo procurando um cliente ou sair do agendamento para cadastrar um novo.
+- Esquecer de encerrar um atendimento no dashboard.
 
 Por isso o visual usa botões grandes, textos legíveis e um menu fixo e curto.
 
@@ -36,6 +31,7 @@ Fluxo: seleção da empresa → contexto/localStorage → `x-empresa-id` → API
 
 - O nome da empresa atual fica sempre em destaque no cabeçalho.
 - O back-end grava e busca sempre usando o `empresaId` do cabeçalho; um serviço de outra empresa responde 404 (`Serviço não encontrado`) para consulta, edição e exclusão.
+- `empresaId` é obrigatório no banco para clientes, profissionais, serviços e agendamentos, além de ser validado nas rotas.
 - As telas do sistema só abrem se houver uma empresa selecionada.
 
 Limite conhecido: não há login, então o back-end confia no cabeçalho enviado pelo navegador.
@@ -50,6 +46,7 @@ Limite conhecido: não há login, então o back-end confia no cabeçalho enviado
 
 A tela mostra "Não foi possível carregar os dados", a mensagem `Não foi possível conectar ao servidor`
 e o botão **Tentar novamente**, evitando telas em branco.
+Falhas de conexão do banco retornam uma mensagem de indisponibilidade; erros inesperados são registrados no log e a API mostra uma mensagem genérica em português, sem expor detalhes internos.
 
 ## 7. Como informa quando a API demora?
 
@@ -67,7 +64,8 @@ na tela (exclusão). Não se esconde a mensagem do back-end.
 
 ## 9. Como protege o usuário contra exclusões acidentais?
 
-- Toda exclusão pede confirmação (`ConfirmDialog`), com o nome do serviço e botão vermelho.
+- Toda exclusão pede confirmação (`ConfirmDialog`), mostrando o cadastro afetado.
+- Clientes e profissionais ligados a qualquer agendamento não podem ser excluídos; o banco também restringe a operação para preservar o histórico.
 - O back-end impede excluir serviço vinculado a agendamento da mesma empresa (409) e não altera agendamentos existentes.
 - O preço cobrado fica salvo em cada agendamento (`precoCobrado`); por isso, ao editar o preço de um serviço, o sistema avisa:
   "Agendamentos já marcados mantêm o preço antigo."
@@ -78,15 +76,7 @@ na tela (exclusão). Não se esconde a mensagem do back-end.
 | Funcionalidade | Motivo |
 |---|---|
 | Login e autenticação | Não fazem parte dos requisitos informados. |
-| Cadastro, edição e desativação de empresas pela interface | A tela é apenas de seleção; empresas são gerenciadas pela API. **[PENDENTE]** confirmar com o grupo. |
-| Limite de 2 casas decimais no preço (`@IsNumber({ maxDecimalPlaces: 2 })`) | Já estava comentado no código; foi mantido assim para não mudar regra de validação sem decisão do grupo. **[PENDENTE]** |
+| Cadastro, edição e desativação de empresas pela interface | A tela é apenas de seleção; o gerenciamento de empresas não faz parte do fluxo diário da recepção. |
 | Relatórios financeiros e controle de caixa | Ficaram fora do escopo do fluxo de atendimento e agendamento definido no desafio. |
 
----
-
-## Pendências do grupo
-
-1. Confirmar as dificuldades da recepcionista (item 2).
-2. Decidir se empresas serão gerenciadas pela interface (item 10).
-3. Decidir sobre o limite de casas decimais do preço (item 10).
-4. Decidir se o `CORS` aberto (qualquer origem) é suficiente ou se deve ser restrito ao endereço do front-end em produção.
+O grupo decidiu aceitar preços com no máximo duas casas decimais. O CORS é restrito às origens listadas em `FRONTEND_URL`; em produção, deve ser configurado com o domínio real do front-end.

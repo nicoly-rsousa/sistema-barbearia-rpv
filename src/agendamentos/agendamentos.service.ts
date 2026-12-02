@@ -22,7 +22,23 @@ type StatusAgendamento = (typeof STATUS_VALIDOS)[number];
 
 // Adriana: exibe os horários de conflito no formato usado pela recepção.
 const hora = (d: Date) =>
-  d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  d.toLocaleTimeString('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+function minutosNoHorarioDeBrasilia(data: Date) {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Sao_Paulo',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(data);
+  const hora = Number(partes.find((parte) => parte.type === 'hour')?.value);
+  const minuto = Number(partes.find((parte) => parte.type === 'minute')?.value);
+  return hora * 60 + minuto;
+}
 
 @Injectable()
 export class AgendamentosService {
@@ -57,7 +73,7 @@ export class AgendamentosService {
     }
 
     if (!profissional.ativo) {
-      throw new NotFoundException("Profissional inativo não recebe agendamentos");
+      throw new ConflictException('Profissional inativo não recebe agendamentos');
     }
 
     const servicos = await this.prisma.servico.findMany({
@@ -70,6 +86,11 @@ export class AgendamentosService {
 
     const duracaoTotal = servicos.reduce((soma, s) => soma + s.duracaoMin, 0);
     const fim = new Date(inicio.getTime() + duracaoTotal * 60_000);
+    const minutoInicio = minutosNoHorarioDeBrasilia(inicio);
+    const minutoFim = minutosNoHorarioDeBrasilia(fim);
+    if (minutoInicio < 8 * 60 || minutoInicio >= 20 * 60 || minutoFim > 20 * 60) {
+      throw new BadRequestException('Os agendamentos devem ocorrer entre 08:00 e 20:00 no horário de Brasília');
+    }
 
     const conflito = await this.prisma.agendamento.findFirst({
       where: {

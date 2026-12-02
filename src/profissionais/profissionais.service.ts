@@ -65,12 +65,12 @@ export class ProfissionaisService {
 
     await this.findOne(empresaId, id)
 
-    const agendamentosAtivos = await this.prisma.agendamento.count({
-      where: { profissionalId: id, empresaId, status: 'AGENDADO' }
+    const agendamentosVinculados = await this.prisma.agendamento.count({
+      where: { profissionalId: id, empresaId }
     })
 
-    if (agendamentosAtivos > 0) {
-      throw new ConflictException('Profissional possui agendamento ativo e não pode ser excluído')
+    if (agendamentosVinculados > 0) {
+      throw new ConflictException('Profissional possui histórico de agendamentos e não pode ser excluído; desative o cadastro')
     }
 
     return this.prisma.profissional.delete({ where: { empresaId, id } })
