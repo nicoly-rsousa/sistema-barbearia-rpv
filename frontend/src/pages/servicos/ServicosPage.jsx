@@ -4,6 +4,7 @@ import { useEmpresa } from '../../context/EmpresaContext.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import ApiIndisponivel from '../../components/ApiIndisponivel.jsx'
+import Icon from '../../components/Icon.jsx'
 
 const formatarPreco = (valor) =>
   Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -19,6 +20,8 @@ export default function ServicosPage() {
   const toast = useToast()
 
   const [servicos, setServicos] = useState([])
+  const [busca, setBusca] = useState('')
+  const [buscaAberta, setBuscaAberta] = useState(false)
   const [carregando, setCarregando] = useState(true)
   const [erroLista, setErroLista] = useState(null)
 
@@ -135,6 +138,10 @@ export default function ServicosPage() {
     }
   }
 
+  const servicosVisiveis = servicos.filter((servico) => (
+    servico.nome.toLocaleLowerCase().includes(busca.trim().toLocaleLowerCase())
+  ))
+
   return (
     <section>
       <div className="titulo-linha">
@@ -144,6 +151,34 @@ export default function ServicosPage() {
             Novo serviço
           </button>
         )}
+      </div>
+
+      <div className="card card-busca-servicos">
+        <div className="campo">
+          <div className="campo-busca-cabecalho">
+            <label htmlFor="servicos-busca">Buscar serviço</label>
+            <button
+              type="button"
+              className="btn btn-secundario btn-icone-busca"
+              onClick={() => setBuscaAberta((aberta) => !aberta)}
+              title="Pesquisar serviços"
+              aria-label="Abrir busca de serviços"
+            >
+              <Icon name="search" size={16} />
+            </button>
+          </div>
+          {buscaAberta && (
+            <input
+              id="servicos-busca"
+              type="search"
+              value={busca}
+              onChange={(evento) => setBusca(evento.target.value)}
+              placeholder="Digite o nome do serviço"
+              aria-label="Pesquisar serviço por nome"
+              autoFocus
+            />
+          )}
+        </div>
       </div>
 
       {formAberto && (
@@ -223,8 +258,13 @@ export default function ServicosPage() {
           <p>Nenhum serviço cadastrado ainda. Clique em “Novo serviço” para começar.</p>
         </div>
       )}
+      {!carregando && !erroLista && servicos.length > 0 && servicosVisiveis.length === 0 && (
+        <div className="card estado-vazio">
+          <p>Nenhum serviço encontrado para essa busca.</p>
+        </div>
+      )}
 
-      {!carregando && !erroLista && servicos.length > 0 && (
+      {!carregando && !erroLista && servicosVisiveis.length > 0 && (
         <div className="card tabela-caixa">
           <table className="tabela">
             <thead>
@@ -236,17 +276,17 @@ export default function ServicosPage() {
               </tr>
             </thead>
             <tbody>
-              {servicos.map((servico) => (
+              {servicosVisiveis.map((servico) => (
                 <tr key={servico.id}>
                   <td>{servico.nome}</td>
                   <td>{formatarPreco(servico.preco)}</td>
                   <td>{servico.duracaoMin} min</td>
                   <td className="coluna-acoes">
-                    <button type="button" className="btn btn-secundario" onClick={() => abrirEdicao(servico)}>
-                      Editar
+                    <button type="button" className="btn btn-secundario btn-acao-icone" title="Editar serviço" aria-label="Editar serviço" onClick={() => abrirEdicao(servico)}>
+                      <Icon name="edit" size={17} />
                     </button>
-                    <button type="button" className="btn btn-perigo" onClick={() => setParaExcluir(servico)}>
-                      Excluir
+                    <button type="button" className="btn btn-perigo btn-acao-icone" title="Excluir serviço" aria-label="Excluir serviço" onClick={() => setParaExcluir(servico)}>
+                      <Icon name="trash" size={17} />
                     </button>
                   </td>
                 </tr>

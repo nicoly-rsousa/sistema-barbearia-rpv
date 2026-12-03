@@ -53,17 +53,40 @@ export default function DashboardPage() {
   const { empresa } = useEmpresa()
   const toast = useToast()
   const [agendamentos, setAgendamentos] = useState([])
+  const [profissionais, setProfissionais] = useState([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(null)
   const [resultadoPendente, setResultadoPendente] = useState(null)
   const [salvandoResultado, setSalvandoResultado] = useState(false)
+  const [agora, setAgora] = useState(() => Date.now())
   const filtrosDeDias = useMemo(criarFiltrosDeDias, [])
   const [diaSelecionado, setDiaSelecionado] = useState(() => dataParaChave(new Date()))
+  const [profissionalSelecionado, setProfissionalSelecionado] = useState('todos')
+  const [horarioSelecionado, setHorarioSelecionado] = useState('todos')
+  const [buscaCliente, setBuscaCliente] = useState('')
+
+  const horariosDisponiveis = useMemo(() => (
+    [...new Set(agendamentos.map((agendamento) => formatarHora(agendamento.inicio)))].sort()
+  ), [agendamentos])
 
   const agendamentosVisiveis = useMemo(() => {
-    if (diaSelecionado === 'todos') return agendamentos
-    return agendamentos.filter((agendamento) => dataParaChave(new Date(agendamento.inicio)) === diaSelecionado)
-  }, [agendamentos, diaSelecionado])
+    return agendamentos.filter((agendamento) => {
+      const correspondeAoDia = diaSelecionado === 'todos'
+        || dataParaChave(new Date(agendamento.inicio)) === diaSelecionado
+      const idDoProfissional = agendamento.profissionalId || agendamento.profissional?.id
+      const correspondeAoProfissional = profissionalSelecionado === 'todos'
+        || String(idDoProfissional) === profissionalSelecionado
+      const correspondeAoHorario = horarioSelecionado === 'todos'
+        || formatarHora(agendamento.inicio) === horarioSelecionado
+      const termoCliente = buscaCliente.trim().toLocaleLowerCase()
+      const nomeCliente = String(agendamento.cliente?.nome || '').toLocaleLowerCase()
+      const telefoneCliente = String(agendamento.cliente?.telefone || '').toLocaleLowerCase()
+      const correspondeAoCliente = !termoCliente
+        || nomeCliente.includes(termoCliente)
+        || telefoneCliente.includes(termoCliente)
+      return correspondeAoDia && correspondeAoProfissional && correspondeAoHorario && correspondeAoCliente
+    })
+  }, [agendamentos, diaSelecionado, profissionalSelecionado, horarioSelecionado, buscaCliente])
 
   const agendamentosAtrasados = agendamentosVisiveis.filter(estaAtrasado).length
   const profissionaisDoDia = new Set(
@@ -74,8 +97,12 @@ export default function DashboardPage() {
     setCarregando(true)
     setErro(null)
     try {
-      const dados = await api.get('/agendamentos?status=AGENDADO')
-      setAgendamentos(Array.isArray(dados) ? dados : [])
+      const [dadosAgendamentos, dadosProfissionais] = await Promise.all([
+        api.get('/agendamentos?status=AGENDADO'),
+        api.get('/profissionais?ativos=true'),
+      ])
+      setAgendamentos(Array.isArray(dadosAgendamentos) ? dadosAgendamentos : [])
+      setProfissionais(Array.isArray(dadosProfissionais) ? dadosProfissionais : [])
     } catch (error) {
       setErro(error.message)
     } finally {
@@ -86,6 +113,17 @@ export default function DashboardPage() {
   useEffect(() => {
     carregar()
   }, [carregar, empresa?.id])
+
+  useEffect(() => {
+    setProfissionalSelecionado('todos')
+    setHorarioSelecionado('todos')
+    setBuscaCliente('')
+  }, [empresa?.id])
+
+  useEffect(() => {
+    const intervalo = setInterval(() => setAgora(Date.now()), 30_000)
+    return () => clearInterval(intervalo)
+  }, [])
 
   async function confirmarResultado() {
     if (!resultadoPendente || salvandoResultado) return
@@ -105,23 +143,67 @@ export default function DashboardPage() {
   }
 
   return (
-    <section>
+    <section className="dashboard-pagina">
       <div className="titulo-linha">
         <div>
           <h1>Dashboard</h1>
           <p className="selecao-ajuda">Agendamentos que ainda precisam de atendimento ou encerramento.</p>
         </div>
         <div className="dashboard-filtros">
-          <label htmlFor="dashboard-data">Data dos agendamentos</label>
-          <div className="dashboard-filtros-acoes">
-            <select id="dashboard-data" value={diaSelecionado} onChange={(evento) => setDiaSelecionado(evento.target.value)}>
-              <option value="todos">Todos os dias</option>
-              {filtrosDeDias.map((dia) => <option key={dia.chave} value={dia.chave}>{dia.label}</option>)}
-            </select>
-            <button type="button" className="btn btn-secundario btn-grande" onClick={carregar} disabled={carregando}>
-              <Icon name="refresh" size={16} />
-              Atualizar
-            </button>
+          <div className="dashboard-filtros-campos">
+            <div className="dashboard-filtro-campo">
+              <label htmlFor="dashboard-data">Data dos agendamentos</label>
+              <select id="dashboard-data" value={diaSelecionado} onChange={(evento) => setDiaSelecionado(evento.target.value)}>
+                <option value="todos">Todos os dias</option>
+                {filtrosDeDias.map((dia) => <option key={dia.chave} value={dia.chave}>{dia.label}</option>)}
+              </select>
+            </div>
+            <div className="dashboard-filtro-campo">
+              <label htmlFor="dashboard-profissional">Profissional</label>
+              <select
+                id="dashboard-profissional"
+                value={profissionalSelecionado}
+                onChange={(evento) => setProfissionalSelecionado(evento.target.value)}
+              >
+                <option value="todos">Todos os profissionais</option>
+                {profissionais.map((profissional) => (
+                  <option key={profissional.id} value={profissional.id}>{profissional.nome}</option>
+                ))}
+              </select>
+            </div>
+            <div className="dashboard-filtro-campo">
+              <label htmlFor="dashboard-horario">Horário</label>
+              <select
+                id="dashboard-horario"
+                value={horarioSelecionado}
+                onChange={(evento) => setHorarioSelecionado(evento.target.value)}
+              >
+                <option value="todos">Todos os horários</option>
+                {horariosDisponiveis.map((horario) => (
+                  <option key={horario} value={horario}>{horario}</option>
+                ))}
+              </select>
+            </div>
+            <div className="dashboard-filtro-campo">
+              <label htmlFor="dashboard-cliente">Cliente</label>
+              <div className="dashboard-busca-cliente">
+                <Icon name="search" size={15} />
+                <input
+                  id="dashboard-cliente"
+                  type="search"
+                  value={buscaCliente}
+                  onChange={(evento) => setBuscaCliente(evento.target.value)}
+                  placeholder="Nome ou telefone"
+                  aria-label="Pesquisar cliente por nome ou telefone"
+                />
+              </div>
+            </div>
+            <div className="dashboard-filtros-acoes">
+              <button type="button" className="btn btn-secundario btn-grande" onClick={carregar} disabled={carregando}>
+                <Icon name="refresh" size={16} />
+                Atualizar
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -166,16 +248,23 @@ export default function DashboardPage() {
                 <p>{nomesServicos(agendamento)}</p>
               </div>
               <div className="agendamento-acoes">
-                {Object.entries(RESULTADOS).map(([status, rotulo]) => (
-                  <button
-                    key={status}
-                    type="button"
-                    className={'btn btn-grande ' + (status === 'CONCLUIDO' ? 'btn-primario' : 'btn-secundario')}
-                    onClick={() => setResultadoPendente({ agendamento, status })}
-                  >
-                    {rotulo}
-                  </button>
-                ))}
+                {Object.entries(RESULTADOS).map(([status, rotulo]) => {
+                  const conclusaoBloqueada = status === 'CONCLUIDO'
+                    && agora < new Date(agendamento.inicio).getTime() - 10 * 60 * 1000
+
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      className={'btn btn-grande ' + (status === 'CONCLUIDO' ? 'btn-primario' : 'btn-secundario')}
+                      onClick={() => setResultadoPendente({ agendamento, status })}
+                      disabled={conclusaoBloqueada}
+                      title={conclusaoBloqueada ? 'Disponível a partir de 10 minutos antes do horário' : undefined}
+                    >
+                      {rotulo}
+                    </button>
+                  )
+                })}
               </div>
             </article>
           ))}

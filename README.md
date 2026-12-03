@@ -94,3 +94,15 @@ SELECT COUNT(*) FROM agendamentos WHERE empresaId IS NULL OR clienteId IS NULL O
 ~~~
 
 Os resultados precisam ser zero. Se não forem, associe os registros à empresa, cliente e profissional corretos antes de executar `pnpm prisma migrate deploy`; não atribua tudo automaticamente à primeira barbearia.
+## Funcionalidades recentes
+
+- O dashboard possui filtros combinados por data, profissional, horário e cliente. A busca de cliente aceita nome ou telefone.
+- Os filtros ficam em um painel compacto dentro do dashboard, junto dos resumos e da lista de agendamentos.
+- Um agendamento só pode ser marcado como `CONCLUIDO` a partir de 10 minutos antes do horário marcado. A regra é validada no frontend e no backend.
+- A tela `/empresas` permite cadastrar uma nova empresa com nome, CNPJ e telefone opcional.
+- O CNPJ é normalizado, validado e não pode ser duplicado.
+- Empresas podem ser excluídas pela tela de seleção. A exclusão é uma desativação (`ativa = false`) para preservar clientes, serviços e histórico de agendamentos.
+- As ações de editar, excluir e desativar/reativar usam ícones com `title` e `aria-label`.
+- A API possui a rota `DELETE /empresas/:id` para desativar uma empresa.
+
+As melhorias foram organizadas na branch `feature/adiciona-melhorias-sistemas(aula)`.

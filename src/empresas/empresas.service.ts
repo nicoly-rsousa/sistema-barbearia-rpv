@@ -43,6 +43,16 @@ export class EmpresasService {
     return this.prisma.empresa.update({ where: { id }, data: dto });
   }
 
+  async remove(id: number) {
+    await this.findOne(id)
+
+    // Desativa em vez de apagar fisicamente para preservar clientes, serviços e histórico.
+    return this.prisma.empresa.update({
+      where: { id },
+      data: { ativa: false },
+    });
+  }
+
   async validarEmpresaAtiva(id: number) {
     const empresa = await this.findOne(id)
     if (empresa.ativa === false) {

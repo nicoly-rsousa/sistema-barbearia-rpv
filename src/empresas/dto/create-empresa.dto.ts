@@ -10,6 +10,8 @@ export class CreateEmpresaDto {
     @IsNotEmpty({ message: "O nome da empresa é obrigatório" })
     nome: string;
 
+    @IsString({ message: "O CNPJ deve ser um texto" })
+    @IsNotEmpty({ message: "O CNPJ é obrigatório" })
     @Transform(normalizarCnpj)
     @Matches(/^[A-Z0-9]{12}\d{2}$/, {
         message: "CNPJ deve ter 12 letras ou números seguidos de 2 dígitos"

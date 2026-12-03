@@ -4,6 +4,7 @@ import { useEmpresa } from '../../context/EmpresaContext.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import ApiIndisponivel from '../../components/ApiIndisponivel.jsx'
+import Icon from '../../components/Icon.jsx'
 
 // Mhell: define o formulário vazio compartilhado por cadastro e edição de clientes.
 const FORM_VAZIO = { nome: '', telefone: '' }
@@ -14,6 +15,7 @@ export default function ClientesPage() {
   const toast = useToast()
   const [clientes, setClientes] = useState([])
   const [busca, setBusca] = useState('')
+  const [buscaAberta, setBuscaAberta] = useState(false)
   const [carregando, setCarregando] = useState(true)
   const [erroLista, setErroLista] = useState(null)
   const [formAberto, setFormAberto] = useState(false)
@@ -130,16 +132,31 @@ export default function ClientesPage() {
         )}
       </div>
 
-      <div className="card">
+      <div className="card card-busca-clientes">
         <div className="campo">
-          <label htmlFor="clientes-busca">Buscar por nome ou telefone</label>
-          <input
-            id="clientes-busca"
-            type="search"
-            value={busca}
-            onChange={(evento) => setBusca(evento.target.value)}
-            placeholder="Digite parte do nome ou telefone"
-          />
+          <div className="campo-busca-cabecalho">
+            <label htmlFor="clientes-busca">Buscar por nome ou telefone</label>
+            <button
+              type="button"
+              className="btn btn-secundario btn-icone-busca"
+              onClick={() => setBuscaAberta((aberta) => !aberta)}
+              title="Pesquisar clientes"
+              aria-label="Abrir busca de clientes"
+            >
+              <Icon name="search" size={16} />
+            </button>
+          </div>
+          {buscaAberta && (
+            <input
+              id="clientes-busca"
+              type="search"
+              value={busca}
+              onChange={(evento) => setBusca(evento.target.value)}
+              placeholder="Digite parte do nome ou telefone"
+              aria-label="Pesquisar cliente por nome ou telefone"
+              autoFocus
+            />
+          )}
         </div>
       </div>
 
@@ -207,11 +224,11 @@ export default function ClientesPage() {
                   <td>{cliente.nome}</td>
                   <td>{cliente.telefone}</td>
                   <td className="coluna-acoes">
-                    <button type="button" className="btn btn-secundario btn-grande" onClick={() => abrirEdicao(cliente)}>
-                      Editar
+                    <button type="button" className="btn btn-secundario btn-grande btn-acao-icone" title="Editar cliente" aria-label="Editar cliente" onClick={() => abrirEdicao(cliente)}>
+                      <Icon name="edit" size={17} />
                     </button>
-                    <button type="button" className="btn btn-perigo btn-grande" onClick={() => setParaExcluir(cliente)}>
-                      Excluir
+                    <button type="button" className="btn btn-perigo btn-grande btn-acao-icone" title="Excluir cliente" aria-label="Excluir cliente" onClick={() => setParaExcluir(cliente)}>
+                      <Icon name="trash" size={17} />
                     </button>
                   </td>
                 </tr>
