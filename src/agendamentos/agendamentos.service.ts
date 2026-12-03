@@ -166,7 +166,7 @@ export class AgendamentosService {
 
     const agendamento = await this.prisma.agendamento.findFirst({
       where: { id, empresaId },
-      select: { id: true, status: true }
+      select: { id: true, status: true, inicio: true }
     });
 
     if (!agendamento) {
@@ -175,6 +175,15 @@ export class AgendamentosService {
 
     if (agendamento.status !== 'AGENDADO') {
       throw new ConflictException('Este agendamento já foi finalizado');
+    }
+
+    if (dto.status === 'CONCLUIDO') {
+      const limiteParaConclusao = new Date(agendamento.inicio).getTime() - 10 * 60 * 1000;
+      if (Date.now() < limiteParaConclusao) {
+        throw new BadRequestException(
+          'O agendamento só pode ser concluído a partir de 10 minutos antes do horário marcado',
+        );
+      }
     }
 
     const resultado = await this.prisma.agendamento.updateMany({

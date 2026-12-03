@@ -4,12 +4,15 @@ import { useEmpresa } from '../../context/EmpresaContext.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
 import ConfirmDialog from '../../components/ConfirmDialog.jsx'
 import ApiIndisponivel from '../../components/ApiIndisponivel.jsx'
+import Icon from '../../components/Icon.jsx'
 
 // Mhell: lista, cadastra, edita e altera o estado dos profissionais sem apagar histórico.
 export default function ProfissionaisPage() {
   const { empresa } = useEmpresa()
   const toast = useToast()
   const [profissionais, setProfissionais] = useState([])
+  const [busca, setBusca] = useState('')
+  const [buscaAberta, setBuscaAberta] = useState(false)
   const [carregando, setCarregando] = useState(true)
   const [erroLista, setErroLista] = useState(null)
   const [formAberto, setFormAberto] = useState(false)
@@ -123,6 +126,10 @@ export default function ProfissionaisPage() {
     }
   }
 
+  const profissionaisVisiveis = profissionais.filter((profissional) => (
+    profissional.nome.toLocaleLowerCase().includes(busca.trim().toLocaleLowerCase())
+  ))
+
   return (
     <section>
       <div className="titulo-linha">
@@ -132,6 +139,34 @@ export default function ProfissionaisPage() {
             Novo profissional
           </button>
         )}
+      </div>
+
+      <div className="card card-busca-profissionais">
+        <div className="campo">
+          <div className="campo-busca-cabecalho">
+            <label htmlFor="profissionais-busca">Buscar profissional</label>
+            <button
+              type="button"
+              className="btn btn-secundario btn-icone-busca"
+              onClick={() => setBuscaAberta((aberta) => !aberta)}
+              title="Pesquisar profissionais"
+              aria-label="Abrir busca de profissionais"
+            >
+              <Icon name="search" size={16} />
+            </button>
+          </div>
+          {buscaAberta && (
+            <input
+              id="profissionais-busca"
+              type="search"
+              value={busca}
+              onChange={(evento) => setBusca(evento.target.value)}
+              placeholder="Digite o nome do profissional"
+              aria-label="Pesquisar profissional por nome"
+              autoFocus
+            />
+          )}
+        </div>
       </div>
 
       {formAberto && (
@@ -166,7 +201,12 @@ export default function ProfissionaisPage() {
           <p>Nenhum profissional cadastrado ainda. Clique em “Novo profissional” para começar.</p>
         </div>
       )}
-      {!carregando && !erroLista && profissionais.length > 0 && (
+      {!carregando && !erroLista && profissionais.length > 0 && profissionaisVisiveis.length === 0 && (
+        <div className="card estado-vazio">
+          <p>Nenhum profissional encontrado para essa busca.</p>
+        </div>
+      )}
+      {!carregando && !erroLista && profissionaisVisiveis.length > 0 && (
         <div className="card tabela-caixa">
           <table className="tabela">
             <thead>
@@ -177,31 +217,37 @@ export default function ProfissionaisPage() {
               </tr>
             </thead>
             <tbody>
-              {profissionais.map((profissional) => (
+              {profissionaisVisiveis.map((profissional) => (
                 <tr key={profissional.id} style={{ color: profissional.ativo ? undefined : '#6b7280' }}>
                   <td>{profissional.nome}</td>
                   <td>{profissional.ativo ? 'Ativo' : 'Inativo'}</td>
                   <td className="coluna-acoes">
                     <button
                       type="button"
-                      className="btn btn-secundario btn-grande"
+                      className="btn btn-secundario btn-grande btn-acao-icone"
+                      title="Editar profissional"
+                      aria-label="Editar profissional"
                       onClick={() => abrirEdicao(profissional)}
                     >
-                      Editar
+                      <Icon name="edit" size={17} />
                     </button>
                     <button
                       type="button"
-                      className={`btn btn-grande ${profissional.ativo ? 'btn-perigo' : 'btn-primario'}`}
+                      className={`btn btn-grande btn-acao-icone ${profissional.ativo ? 'btn-perigo' : 'btn-primario'}`}
+                      title={profissional.ativo ? 'Desativar profissional' : 'Reativar profissional'}
+                      aria-label={profissional.ativo ? 'Desativar profissional' : 'Reativar profissional'}
                       onClick={() => setAlteracaoPendente(profissional)}
                     >
-                      {profissional.ativo ? 'Desativar' : 'Reativar'}
+                      <Icon name="power" size={17} />
                     </button>
                     <button
                       type="button"
-                      className="btn btn-perigo btn-grande"
+                      className="btn btn-perigo btn-grande btn-acao-icone"
+                      title="Excluir profissional"
+                      aria-label="Excluir profissional"
                       onClick={() => setExclusaoPendente(profissional)}
                     >
-                      Excluir
+                      <Icon name="trash" size={17} />
                     </button>
                   </td>
                 </tr>
